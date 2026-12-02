@@ -1,0 +1,36 @@
+# rpi-router.service — brings up the whole router at boot.
+# Installed to /etc/systemd/system/rpi-router.service by install.sh.
+#
+# This single oneshot replaces the old `@reboot sleep 30 && setup_ap_pihole.sh`
+# crontab line. Because install.sh MASKS the packaged hostapd/dnsmasq, nothing
+# else ever starts an AP — so the "ghost" open SSID that used to appear for the
+# first ~30s of boot can no longer happen.
+#
+# It no longer runs the radio daemons itself: it generates their configs from
+# the SSOT and hands them to rpi-router-hostapd.service / rpi-router-wpa.service,
+# which are supervised (Restart=always). Ongoing connectivity — DHCP, default
+# route, recovery — belongs to rpi-router-healthcheck.timer.
+[Unit]
+Description=RPi Zero Router/Firewall (AP + upstream + NAT + enforced whitelist)
+Wants=network-online.target
+After=network-online.target NetworkManager.service pihole-FTL.service
+# Never let the packaged services race us for the radios.
+Conflicts=hostapd.service dnsmasq.service
+# Stopping the router stops its WATCHDOG with it (the timer is PartOf= this
+# unit), so maintenance isn't fought by automatic repairs. The radio units are
+# deliberately NOT PartOf= — see the comment in rpi-router-hostapd.service —
+# so stopping this unit leaves the hotspot broadcasting; stop that unit too if
+# you really want the AP down.
+Wants=rpi-router-healthcheck.timer
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/rpi-router-setup.sh
+# Raised from 120s: the script now waits (bounded) for association + DHCP + a
+# default route, and retries the whitelist updater. The old 120s could SIGTERM
+# the script mid-run when DNS was slow, leaving the firewall never applied.
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,22 @@
+# rpi-router-healthcheck.timer — runs the health check every 60 seconds.
+# Installed to /etc/systemd/system/ and enabled by install.sh.
+#
+# 60s is the recovery ceiling for the reported outage: a dead supplicant, an
+# expired lease, or an emptied allowlist is detected and repaired within roughly
+# a minute instead of persisting until a human reboots the Pi.
+[Unit]
+Description=RPi Router — run the connectivity health check every minute
+# Keep the timer tied to the router: stopping rpi-router.service stops the
+# watchdog too, so maintenance work isn't fought by automatic repairs.
+PartOf=rpi-router.service
+
+[Timer]
+# First run 30s after boot — rpi-router.service has usually finished by then,
+# and if it hasn't, the ladder is idempotent and simply repairs what's missing.
+OnBootSec=30s
+OnUnitInactiveSec=60s
+AccuracySec=5s
+Unit=rpi-router-healthcheck.service
+
+[Install]
+WantedBy=timers.target

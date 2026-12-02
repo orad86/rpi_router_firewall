@@ -1,0 +1,41 @@
+# WhatsApp — allowed domains for the destination-IP allowlist.
+# Installed to /etc/app-whitelists/whatsapp.list.
+# Every domain here is resolved to IPs that get added to the `app_whatsapp`
+# ipset (via dnsmasq/FTL `ipset=`/`nftset=`, or the update-app-whitelists.sh
+# dig-based fallback). The firewall then permits forwarding ONLY to those IPs.
+#
+# One domain per line. Blank lines and lines starting with '#' are ignored.
+#
+# NOTE: WhatsApp voice/video calls and media use rotating Meta/Facebook CDN
+# ranges (AS32934) and may need additional entries — widen this list during
+# on-device testing until calls succeed. See README "Whitelist tuning".
+
+whatsapp.com
+www.whatsapp.com
+web.whatsapp.com
+whatsapp.net
+g.whatsapp.net
+v.whatsapp.net
+mmg.whatsapp.net
+mmg.whatsapp.com
+static.whatsapp.net
+media.whatsapp.net
+pps.whatsapp.net
+dit.whatsapp.net
+graph.whatsapp.com
+# Observed in real client traffic but previously absent, so their IPs never
+# entered the ipset and the firewall dropped them while DNS allowed them.
+# Media/calls also use PER-EDGE names (media-sof1-1.cdn.whatsapp.net,
+# media.ftlv27-1.fna.whatsapp.net, ...) which cannot be enumerated here — those
+# are covered by the resolve-time `ipset=` directive, which matches a domain AND
+# all of its subdomains. Keep both: this list seeds the set at boot, the
+# directive keeps it current.
+api.whatsapp.net
+chat.cdn.whatsapp.net
+mmx-ds.cdn.whatsapp.net
+g-fallback.whatsapp.net
+# Shared Meta/Facebook edge + CDN infrastructure WhatsApp depends on
+fbcdn.net
+fbsbx.com
+facebook.com
+facebook.net

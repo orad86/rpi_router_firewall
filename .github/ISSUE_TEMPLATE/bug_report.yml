@@ -1,0 +1,36 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Remove Wi-Fi names, passwords and MAC addresses from anything you paste.**
+        Security problems do not belong here; use the private report link instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: status
+    attributes:
+      label: Output of `sudo /usr/local/sbin/rpi-router-healthcheck.sh status`
+      render: text
+  - type: input
+    id: hardware
+    attributes:
+      label: Board and Wi-Fi dongle
+      placeholder: Raspberry Pi Zero W + <dongle model>
+  - type: input
+    id: version
+    attributes:
+      label: Project version (shown on the Status page) and OS
+      placeholder: "0.2.7, Raspberry Pi OS 13 trixie"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log lines
+      description: "For example `journalctl -u rpi-router-hostapd -b --no-pager | tail -50`."
+      render: text

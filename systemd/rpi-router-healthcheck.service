@@ -1,0 +1,22 @@
+# rpi-router-healthcheck.service — one pass of the self-healing ladder.
+# Installed to /etc/systemd/system/ by install.sh; triggered by the matching
+# .timer every 60s, and usable by hand:
+#
+#   sudo systemctl start rpi-router-healthcheck.service   # repair now
+#   sudo rpi-router-healthcheck.sh status                 # report, change nothing
+#
+# Type=oneshot: this runs, repairs at most one rung, and exits. It deliberately
+# exits 0 even when the router is unhealthy, so a persistent upstream outage
+# does not put the unit into a failed state that stops the timer from retrying.
+# The journal records which rung failed.
+[Unit]
+Description=RPi Router — connectivity health check and self-repair
+After=rpi-router.service
+# Without the config there is nothing to check.
+ConditionPathExists=/etc/rpi-router/router.conf
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/rpi-router-healthcheck.sh check
+# A wedged probe must never outlive its 60s slot and pile up.
+TimeoutStartSec=120

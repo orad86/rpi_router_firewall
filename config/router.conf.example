@@ -1,0 +1,73 @@
+# ============================================================================
+# rpi-router — single source of truth for router configuration
+# ----------------------------------------------------------------------------
+# Installed to /etc/rpi-router/router.conf (chmod 600, root:root).
+#
+# This file is:
+#   - SOURCED by /usr/local/sbin/rpi-router-setup.sh at boot, and
+#   - READ/WRITTEN by the web admin (/opt/rpi-router/webadmin.py).
+# It is the ONE place the editable Wi-Fi credentials live, so the setup script
+# and the web UI never drift apart.
+#
+# IMPORTANT: This *.example ships PLACEHOLDERS only. The real file on the Pi
+# holds live credentials and is git-ignored. install.sh copies this template
+# to /etc/rpi-router/router.conf only if that file does not already exist, and
+# migrates existing on-device values into it on first run.
+#
+# Because this file is `source`d by bash, values MUST NOT contain the
+# characters  "  `  $  \  or newlines. The web admin enforces this on save.
+# ============================================================================
+
+# --- Fixed parameters (rarely changed) --------------------------------------
+# AP_IF   = interface that BROADCASTS the AP (the "hotspot")
+# INET_IF = interface that JOINS the upstream Wi-Fi ("Starlink")
+# AP_IP   = the Pi's address on the AP subnet
+# COUNTRY = regulatory domain (ISO 3166-1 alpha-2)
+AP_IF="wlan0"
+INET_IF="wlan1"
+AP_IP="192.168.50.1"
+COUNTRY="US"
+
+# Who may open an SSH session to the Pi (the firewall drops everything else
+# addressed to the router itself; see docs/SECURITY.md).
+#   SSH_FROM_UPSTREAM=1  also allow SSH (and "<hostname>.local" lookups) from the
+#                        upstream Wi-Fi. Off by default: that network is untrusted.
+#   ADMIN_SSH_FROM_AP=0  stop hotspot clients reaching SSH. On by default so the
+#                        owner can always get in from a phone on the hotspot.
+SSH_FROM_UPSTREAM="0"
+ADMIN_SSH_FROM_AP="1"
+
+# AP_CHANNEL = the 2.4GHz channel the hotspot broadcasts on (1, 6 or 11 — the
+# only three that do not overlap each other). Both radios sit on the same board
+# centimetres apart, so pick the one FARTHEST from the channel the Starlink
+# network uses; an overlap costs frames exactly when a distant phone is
+# completing its Wi-Fi handshake, which that phone reports as a wrong password.
+# `rpi-router-healthcheck.sh status` warns when the two overlap. Optional:
+# anything outside 1-13 falls back to 6.
+AP_CHANNEL="6"
+
+# ADMIN_HOST = the name hotspot clients type to open the web admin, with no IP
+# and no port: http://router.lan. Pi-hole answers it with ADMIN_VIP, an address
+# that is never routed (TEST-NET-1), and the firewall sends port 80 on that
+# address to the admin on AP_IP:8088. Both are optional; these are the defaults.
+# Re-run install.sh after changing ADMIN_HOST (it writes the DNS record).
+ADMIN_HOST="router.lan"
+ADMIN_VIP="192.0.2.1"
+
+# --- Editable via the web admin ---------------------------------------------
+# "Hotspot" = the Wi-Fi the Pi broadcasts for client devices (on AP_IF/wlan0).
+# AP_PASS must be a WPA2 passphrase of 8-63 printable ASCII characters.
+AP_SSID="CHANGEME_AP"
+AP_PASS="CHANGEME_AP_PASS"
+
+# AP_OPEN=1 broadcasts the hotspot with NO Wi-Fi password, so users never see a
+# password prompt. AP_PASS above is kept and used again the moment this goes back
+# to 0. The app allowlist still applies to every client either way, but an open
+# network means anyone in range can join, clients can read each other's traffic,
+# and the web admin's login travels unencrypted over the air. Toggleable from the
+# web admin. See docs/SECURITY.md#open-hotspot-mode.
+AP_OPEN="0"
+
+# "Starlink" = the upstream Wi-Fi the Pi connects to for internet (INET_IF/wlan1).
+HOTSPOT_SSID="CHANGEME_UPSTREAM"
+HOTSPOT_PASS="CHANGEME_UP_PASS"

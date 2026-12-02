@@ -1,0 +1,22 @@
+# SD card backup images (~30 GB each)
+*.img
+
+# macOS
+.DS_Store
+
+# Python bytecode cache
+__pycache__/
+*.pyc
+
+# Live runtime config with REAL Wi-Fi credentials — never commit.
+# Only the placeholder template (config/router.conf.example) is tracked.
+router.conf
+/etc/rpi-router/router.conf
+webadmin.conf
+
+# Local scratch: screenshots of real admin pages carry client MACs and device
+# names. Only the invented-data ones in docs/images/ are ever committed.
+temp/
+
+# Local tool state (agent settings can hold SSH passwords)
+.claude/

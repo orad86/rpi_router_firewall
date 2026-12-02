@@ -1,0 +1,17 @@
+# Gmail / Google mail — allowed domains for the destination-IP allowlist.
+# Installed to /etc/app-whitelists/gmail.list. Resolved IPs populate the
+# `app_gmail` ipset; the firewall permits forwarding only to those IPs.
+#
+# One domain per line. Blank lines and lines starting with '#' are ignored.
+
+gmail.com
+mail.google.com
+google.com
+www.google.com
+accounts.google.com
+googleapis.com
+googleusercontent.com
+gstatic.com
+ssl.gstatic.com
+clients.google.com
+play.google.com

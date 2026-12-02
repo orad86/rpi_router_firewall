@@ -1,0 +1,31 @@
+# rpi-router-web.service — the admin web UI (AP-side only).
+# Installed to /etc/systemd/system/rpi-router-web.service by install.sh.
+[Unit]
+Description=RPi Router Web Admin (AP-only, port 8088)
+# Wants (not Requires): the web server must survive when it itself triggers a
+# restart of rpi-router.service on "Save & apply".
+Wants=rpi-router.service
+After=rpi-router.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/rpi-router/webadmin.py
+Restart=on-failure
+RestartSec=3
+
+# Hardening. It must stay root (it writes /etc/rpi-router and restarts a unit),
+# so remove everything else it does not need. NOT ProtectSystem: /etc must stay
+# writable. AF_NETLINK is required: iw, ip and ipset all talk to the kernel
+# over netlink, and without it the Status and Clients pages go blank.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target
